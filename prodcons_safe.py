@@ -7,20 +7,20 @@ import threading
 import time
 import random
 
-sys.stdout = open("safe_output.txt", "w")  # send all output to safe_output.txt
+sys.stdout = open("safe_output.txt", "w")  
 
 BUFFER_SIZE = 5
-ITEMS = 20  # items each thread produces or consumes
+ITEMS = 20  
 
-buffer = [None] * BUFFER_SIZE  # shared circular buffer
-in_index = 0                   # next slot to insert into
-out_index = 0                  # next slot to remove from
+buffer = [None] * BUFFER_SIZE  
+in_index = 0                   
+out_index = 0                  
 total_produced = 0
 total_consumed = 0
 
-empty = threading.Semaphore(BUFFER_SIZE)  # counts empty slots, starts at 5
-full = threading.Semaphore(0)             # counts full slots, starts at 0
-lock = threading.Lock()                   # mutex protecting the buffer and indices
+empty = threading.Semaphore(BUFFER_SIZE)  
+full = threading.Semaphore(0)             
+lock = threading.Lock()                  
 
 
 def producer(pid):
@@ -28,34 +28,32 @@ def producer(pid):
     for i in range(ITEMS):
         item = pid * 100 + i
         time.sleep(random.random() / 10)
-        empty.acquire()      # wait for an empty slot
-        lock.acquire()       # lock the buffer
+        empty.acquire()    
+        lock.acquire()    
         slot = in_index
         buffer[slot] = item
         in_index = (slot + 1) % BUFFER_SIZE
         total_produced += 1
         print(f"Producer {pid} inserted {item} at slot {slot}")
-        lock.release()       # unlock the buffer
-        full.release()       # signal a full slot
+        lock.release()
+        full.release()
 
 
 def consumer(cid):
     global out_index, total_consumed
     for i in range(ITEMS):
         time.sleep(random.random() / 10)
-        full.acquire()       # wait for a full slot
-        lock.acquire()       # lock the buffer
+        full.acquire()
+        lock.acquire()
         slot = out_index
         item = buffer[slot]
         buffer[slot] = None
         out_index = (slot + 1) % BUFFER_SIZE
         total_consumed += 1
         print(f"Consumer {cid} removed {item} from slot {slot}")
-        lock.release()       # unlock the buffer
-        empty.release()      # signal an empty slot
+        lock.release()
+        empty.release()
 
-
-# Create 2 producers and 2 consumers
 threads = []
 for n in (1, 2):
     threads.append(threading.Thread(target=producer, args=(n,)))

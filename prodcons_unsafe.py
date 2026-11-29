@@ -7,25 +7,24 @@ import threading
 import time
 import random
 
-sys.stdout = open("unsafe_output.txt", "w")  # send all output to unsafe_output.txt
+sys.stdout = open("unsafe_output.txt", "w")
 
 BUFFER_SIZE = 5
-ITEMS = 20  # items each thread produces or consumes
+ITEMS = 20
 
-buffer = [None] * BUFFER_SIZE  # shared circular buffer
-in_index = 0                   # next slot to insert into
-out_index = 0                  # next slot to remove from
-produced = []                  # every item that was inserted
-consumed = []                  # every item that was removed
+buffer = [None] * BUFFER_SIZE
+in_index = 0
+out_index = 0
+produced = []
+consumed = []
 
 
 def producer(pid):
     global in_index
     for i in range(ITEMS):
-        item = pid * 100 + i  # unique item, e.g. 105 = producer 1, item 5
-        # Critical section (no protection)
+        item = pid * 100 + i
         slot = in_index
-        time.sleep(random.random() / 10)  # widen the race window
+        time.sleep(random.random() / 10)
         buffer[slot] = item
         in_index = (slot + 1) % BUFFER_SIZE
         produced.append(item)
@@ -35,9 +34,8 @@ def producer(pid):
 def consumer(cid):
     global out_index
     for i in range(ITEMS):
-        # Critical section (no protection)
         slot = out_index
-        time.sleep(random.random() / 10)  # widen the race window
+        time.sleep(random.random() / 10)
         item = buffer[slot]
         buffer[slot] = None
         out_index = (slot + 1) % BUFFER_SIZE
@@ -47,8 +45,6 @@ def consumer(cid):
         else:
             print(f"Consumer {cid} removed {item} from slot {slot}")
 
-
-# Create 2 producers and 2 consumers
 threads = []
 for n in (1, 2):
     threads.append(threading.Thread(target=producer, args=(n,)))
@@ -59,7 +55,6 @@ for t in threads:
 for t in threads:
     t.join()
 
-# Show the problems
 real_items = [x for x in consumed if x is not None]
 lost = [x for x in produced if x not in real_items]
 dupes = sorted(set(x for x in real_items if real_items.count(x) > 1))

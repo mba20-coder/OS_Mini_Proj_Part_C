@@ -10,7 +10,8 @@ Part C1 - Unsyncronized Version
 
 Part C2 - Synchronized Version
     run "python prodcons_safe.py"
-    Out saved to "safe_output.txt"   
+    Output saved to "safe_output.txt"   
 
 AI Use
-I used Claude to help me understand and write the prodcons_unsafe.py and prodcons_safe.py. I ran and tested the programs myself and checked the results in the output files. 
+I used Claude to help me understand and write the prodcons_unsafe.py and prodcons_safe.py.
+I ran and tested the programs myself and checked the results in the output files. 
